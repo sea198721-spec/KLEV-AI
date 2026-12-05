@@ -48,3 +48,20 @@ h1{font-size:24px;margin:5px 0 0;letter-spacing:-.04em}
 footer{text-align:center;color:#9ba1aa;font-size:10px;letter-spacing:.12em;padding:18px 0 0}
 footer span{padding:0 5px}
 @media(min-width:520px){.pet-card{min-height:520px}.pet-tap{height:330px}.pet-image{height:310px;width:310px}}
+
+
+/* Mascot motion and interaction states */
+.pet-image{animation:pet-float 4.2s ease-in-out infinite;transform-origin:50% 62%}
+@keyframes pet-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-1deg)}}
+.pet-tap.blink .pet-image{animation:pet-blink .15s ease-in-out}
+@keyframes pet-blink{0%,100%{transform:scaleY(1)}45%,60%{transform:scaleY(.94)}}
+.pet-tap.reaction-happy .pet-image{animation:pet-happy .65s ease-in-out}
+@keyframes pet-happy{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-13px) scale(1.04)}70%{transform:translateY(0) scale(.98)}}
+.pet-tap.reaction-feed .pet-image{animation:pet-feed .8s ease-in-out}
+@keyframes pet-feed{0%,100%{transform:scale(1)}35%{transform:scale(1.07)}65%{transform:scale(.98)}}
+.pet-tap.reaction-play .pet-image,.pet-tap.reaction-wake .pet-image{animation:pet-play .8s ease-in-out}
+@keyframes pet-play{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-17px) rotate(5deg)}50%{transform:translateY(0) rotate(-4deg)}75%{transform:translateY(-7px) rotate(2deg)}}
+.pet-card.is-sleeping .pet-image{animation:pet-sleep 3.8s ease-in-out infinite;filter:brightness(.88) drop-shadow(0 13px 13px rgba(20,25,35,.12))}
+@keyframes pet-sleep{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(4px) scale(1.025,.98)}}
+.action.is-disabled{opacity:.45}
+@media(prefers-reduced-motion:reduce){.pet-image,.pet-tap.blink .pet-image,.pet-tap.reaction-happy .pet-image,.pet-tap.reaction-feed .pet-image,.pet-tap.reaction-play .pet-image,.pet-tap.reaction-wake .pet-image,.pet-card.is-sleeping .pet-image{animation:none!important}}

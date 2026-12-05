@@ -1,27 +1,157 @@
 const $ = (id) => document.getElementById(id);
-const state = { food:72, energy:86, mood:90, level:3, sleeping:false };
-const save = () => localStorage.setItem("klev-pet-state", JSON.stringify(state));
-const load = () => { try { const s=JSON.parse(localStorage.getItem("klev-pet-state")); if(s) Object.assign(state,s); } catch {} };
-function render(){
-  $("foodValue").textContent=state.food+"%"; $("foodBar").style.width=state.food+"%";
-  $("energyValue").textContent=state.energy+"%"; $("energyBar").style.width=state.energy+"%";
-  $("moodValue").textContent=state.mood+"%"; $("moodBar").style.width=state.mood+"%";
-  $("level").textContent=state.level;
-  $("status").textContent=state.sleeping?"Zzz":"HEY";
-  document.querySelector(".pet-card").classList.toggle("is-sleeping",state.sleeping);
+const STORAGE_KEY = "klev-pet-state-v2";
+const state = {
+  food: 72, energy: 86, mood: 90, level: 3,
+  sleeping: false, lastUpdate: Date.now()
+};
+
+function clamp(value) { return Math.max(0, Math.min(100, Math.round(value))); }
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved === "object") Object.assign(state, saved);
+  } catch (_) {}
+  // Gentle time-based needs decay while the app is closed.
+  const elapsedHours = Math.min(24, Math.max(0, (Date.now() - (state.lastUpdate || Date.now())) / 3600000));
+  state.food = clamp(state.food - elapsedHours * 1.4);
+  if (!state.sleeping) state.energy = clamp(state.energy - elapsedHours * 1.1);
+  state.mood = clamp(state.mood - elapsedHours * 0.7);
+  state.lastUpdate = Date.now();
 }
-function say(text){ $("petMessage").textContent=text; }
-function act(kind){
-  if(kind==="feed"){state.food=Math.min(100,state.food+22);state.mood=Math.min(100,state.mood+5);say("Спасибо! Был голоден.");}
-  if(kind==="sleep"){state.sleeping=!state.sleeping;if(state.sleeping){say("Я немного посплю.");}else{state.energy=Math.min(100,state.energy+18);say("Я проснулся!");}}
-  if(kind==="play"){if(state.sleeping){say("Я сплю. Разбуди меня, если хочешь поиграть.");return;}state.mood=Math.min(100,state.mood+12);state.energy=Math.max(0,state.energy-10);say("Ура! Давай ещё поиграем.");}
-  state.level=Math.max(1,Math.floor((state.food+state.energy+state.mood)/100)+1);
-  save();render();
+
+function save() {
+  state.lastUpdate = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
-$("feed").addEventListener("click",()=>act("feed"));
-$("sleep").addEventListener("click",()=>act("sleep"));
-$("play").addEventListener("click",()=>act("play"));
-$("petTap").addEventListener("click",()=>{ $("chat").scrollIntoView({behavior:"smooth",block:"start"}); $("messageInput").focus({preventScroll:true}); });
-function addMessage(text,who){const node=document.createElement("div");node.className="bubble "+who;node.textContent=text;$("messages").append(node);$("messages").scrollTop=$("messages").scrollHeight;}
-$("chatForm").addEventListener("submit",(e)=>{e.preventDefault();const input=$("messageInput");const text=input.value.trim();if(!text)return;addMessage(text,"user");input.value="";setTimeout(()=>addMessage("Я пока работаю в демонстрационном режиме. На следующем этапе подключим настоящий ИИ и память.","assistant"),350);});
-load();render();
+
+function render() {
+  $("foodValue").textContent = state.food + "%";
+  $("foodBar").style.width = state.food + "%";
+  $("energyValue").textContent = state.energy + "%";
+  $("energyBar").style.width = state.energy + "%";
+  $("moodValue").textContent = state.mood + "%";
+  $("moodBar").style.width = state.mood + "%";
+  $("level").textContent = state.level;
+
+  const card = document.querySelector(".pet-card");
+  card.classList.toggle("is-sleeping", state.sleeping);
+  $("status").textContent = state.sleeping ? "Zzz" : state.food < 25 ? "HUNGRY" : state.energy < 25 ? "TIRED" : "HEY";
+  $("petTap").setAttribute("aria-label", state.sleeping ? "Разбудить Клэва" : "Погладить Клэва и открыть разговор");
+  $("sleep").querySelector("small").textContent = state.sleeping ? "Проснуться" : "Сон";
+  $("play").disabled = state.sleeping;
+  $("play").classList.toggle("is-disabled", state.sleeping);
+  const bars = document.querySelectorAll(".energy-bars i");
+  const filled = Math.ceil(state.energy / 25);
+  bars.forEach((bar, i) => bar.classList.toggle("filled", i < filled));
+}
+
+function say(text, moodClass) {
+  $("petMessage").textContent = text;
+  const image = $("petTap");
+  image.classList.remove("reaction-happy", "reaction-play", "reaction-feed", "reaction-wake");
+  if (moodClass) {
+    void image.offsetWidth;
+    image.classList.add(moodClass);
+    window.setTimeout(() => image.classList.remove(moodClass), 900);
+  }
+}
+
+function act(kind) {
+  if (kind === "feed") {
+    if (state.food >= 95) {
+      say("Я уже сыт. Оставим угощение на потом.");
+    } else {
+      state.food = clamp(state.food + 24);
+      state.mood = clamp(state.mood + 6);
+      say("М-м-м! Спасибо за угощение.", "reaction-feed");
+    }
+  }
+
+  if (kind === "sleep") {
+    state.sleeping = !state.sleeping;
+    if (state.sleeping) {
+      say("Спокойной ночи. Я немного посплю.");
+    } else {
+      state.energy = clamp(state.energy + 28);
+      state.mood = clamp(state.mood + 4);
+      say("Я проснулся! Рад тебя видеть.", "reaction-wake");
+    }
+  }
+
+  if (kind === "play") {
+    if (state.sleeping) return;
+    if (state.energy < 12) {
+      say("Я устал. Давай сначала немного отдохну.");
+    } else {
+      state.mood = clamp(state.mood + 14);
+      state.energy = clamp(state.energy - 9);
+      say("Ура! Это весело!", "reaction-play");
+    }
+  }
+
+  state.level = Math.max(1, Math.floor((state.food + state.energy + state.mood) / 100) + 1);
+  save();
+  render();
+}
+
+$("feed").addEventListener("click", () => act("feed"));
+$("sleep").addEventListener("click", () => act("sleep"));
+$("play").addEventListener("click", () => act("play"));
+$("petTap").addEventListener("click", () => {
+  if (state.sleeping) {
+    state.sleeping = false;
+    state.energy = clamp(state.energy + 8);
+    say("О, ты меня разбудила. Я здесь.", "reaction-wake");
+    save(); render();
+    return;
+  }
+  say("Привет. Я рад, что ты заглянула.", "reaction-happy");
+  $("chat").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("messageInput").focus({ preventScroll: true });
+});
+
+function addMessage(text, who) {
+  const node = document.createElement("div");
+  node.className = "bubble " + who;
+  node.textContent = text;
+  $("messages").append(node);
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+
+$("chatForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = $("messageInput");
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage(text, "user");
+  input.value = "";
+  window.setTimeout(() => {
+    addMessage("Я пока могу реагировать как питомец, но полноценный ИИ-диалог ещё не подключён. Для него нужен серверный API-адрес и защищённый ключ ИИ.", "assistant");
+  }, 350);
+});
+
+load();
+render();
+
+// A gentle blink-like idle motion. The mascot image is one rendered image,
+// so the whole image briefly squashes; individual eyelids need separate art frames.
+window.setInterval(() => {
+  if (document.hidden || state.sleeping) return;
+  const pet = $("petTap");
+  pet.classList.add("blink");
+  window.setTimeout(() => pet.classList.remove("blink"), 150);
+}, 5200 + Math.random() * 1800);
+
+// Update needs slowly while the app is open.
+window.setInterval(() => {
+  if (state.sleeping) {
+    state.energy = clamp(state.energy + 1);
+  } else {
+    state.food = clamp(state.food - 1);
+    state.energy = clamp(state.energy - 1);
+  }
+  state.level = Math.max(1, Math.floor((state.food + state.energy + state.mood) / 100) + 1);
+  save();
+  render();
+}, 15 * 60 * 1000);

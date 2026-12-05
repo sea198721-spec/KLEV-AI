@@ -21,3 +21,10 @@ Serve this folder from an HTTPS static host or local web server. Do not open `in
 2. Add server-side user identity and durable memory storage.
 3. Add voice input/output with explicit permissions.
 4. Implement the native iOS app and WidgetKit extension.
+
+
+## Lively pet update
+- Gentle idle floating and blink-like squash animation.
+- Feed, sleep, wake and play reactions.
+- Needs are saved locally and change gradually over time.
+- The chat remains a clearly marked placeholder; no AI API key is included.
