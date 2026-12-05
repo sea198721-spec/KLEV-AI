@@ -92,3 +92,24 @@ footer span{padding:0 5px}
 @media(prefers-reduced-motion:reduce){
   .pet-tap::after{animation:none!important}
 }
+
+
+/* More visible, gentle idle movement. */
+.pet-image{
+  animation: klev-idle 3.8s ease-in-out infinite;
+  transform-origin:50% 68%;
+  will-change:transform,filter;
+}
+@keyframes klev-idle{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1);filter:drop-shadow(0 13px 13px rgba(20,25,35,.13))}
+  25%{transform:translate3d(0,-3px,0) rotate(.45deg) scale(1.008,1.012);filter:drop-shadow(0 15px 14px rgba(20,25,35,.15))}
+  50%{transform:translate3d(0,-8px,0) rotate(0deg) scale(1.018,1.025);filter:drop-shadow(0 18px 16px rgba(20,25,35,.17))}
+  75%{transform:translate3d(0,-3px,0) rotate(-.45deg) scale(1.008,1.012);filter:drop-shadow(0 15px 14px rgba(20,25,35,.15))}
+}
+.pet-tap.blink .pet-image{animation:klev-blink .19s ease-in-out}
+@keyframes klev-blink{0%,100%{transform:scale(1)}45%,60%{transform:scale(1.015,.90)}}
+.pet-tap.reaction-happy .pet-image{animation:pet-happy .65s ease-in-out}
+.pet-tap.reaction-feed .pet-image{animation:pet-feed .8s ease-in-out}
+.pet-tap.reaction-play .pet-image,.pet-tap.reaction-wake .pet-image{animation:pet-play .8s ease-in-out}
+.pet-card.is-sleeping .pet-image{animation:pet-sleep 3.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pet-image,.pet-tap.blink .pet-image,.pet-tap.reaction-happy .pet-image,.pet-tap.reaction-feed .pet-image,.pet-tap.reaction-play .pet-image,.pet-tap.reaction-wake .pet-image,.pet-card.is-sleeping .pet-image{animation:none!important}}
