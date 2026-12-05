@@ -1,0 +1,13 @@
+{
+  "name": "KLEV AI",
+  "short_name": "KLEV",
+  "description": "Цифровой питомец и AI-компаньон",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#ffffff",
+  "icons": [
+    {"src":"./assets/klev.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
