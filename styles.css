@@ -65,3 +65,30 @@ footer span{padding:0 5px}
 @keyframes pet-sleep{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(4px) scale(1.025,.98)}}
 .action.is-disabled{opacity:.45}
 @media(prefers-reduced-motion:reduce){.pet-image,.pet-tap.blink .pet-image,.pet-tap.reaction-happy .pet-image,.pet-tap.reaction-feed .pet-image,.pet-tap.reaction-play .pet-image,.pet-tap.reaction-wake .pet-image,.pet-card.is-sleeping .pet-image{animation:none!important}}
+
+
+/* Extra idle life: soft breathing, tiny turns and a grounded moving shadow. */
+.pet-tap{position:relative;isolation:isolate}
+.pet-tap::after{
+  content:"";position:absolute;left:50%;bottom:7px;width:42%;height:16px;
+  border-radius:50%;background:rgba(31,38,49,.12);filter:blur(10px);
+  transform:translateX(-50%);animation:pet-shadow 4.2s ease-in-out infinite;
+  pointer-events:none;z-index:-1
+}
+.pet-image{
+  will-change:transform;
+  animation:pet-float 4.2s ease-in-out infinite,pet-breathe 5.6s ease-in-out infinite;
+}
+@keyframes pet-breathe{
+  0%,100%{filter:drop-shadow(0 13px 13px rgba(20,25,35,.13))}
+  50%{filter:drop-shadow(0 17px 16px rgba(20,25,35,.17))}
+}
+@keyframes pet-shadow{
+  0%,100%{opacity:.72;transform:translateX(-50%) scaleX(1)}
+  50%{opacity:.42;transform:translateX(-50%) scaleX(.82)}
+}
+.pet-tap.blink .pet-image{animation:pet-blink .18s ease-in-out}
+.pet-card.is-sleeping .pet-tap::after{animation-duration:3.8s;opacity:.5}
+@media(prefers-reduced-motion:reduce){
+  .pet-tap::after{animation:none!important}
+}
