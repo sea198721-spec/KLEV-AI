@@ -1,0 +1,8 @@
+{
+  "name": "klev-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KLEV AI companion with Gemini API",
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=20"}
+}

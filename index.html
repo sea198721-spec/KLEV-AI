@@ -7,7 +7,7 @@
   <meta name="description" content="KLEV AI — цифровой питомец и AI-компаньон">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./klev.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=gemini1">
   <title>KLEV AI</title>
 </head>
 <body>
@@ -44,7 +44,7 @@
     </section>
 
     <section class="chat-card" id="chat">
-      <div class="chat-heading"><div><span class="eyebrow">ТВОЙ КОМПАНЬОН</span><h1>Поговорим?</h1></div><span class="online-dot">● На связи</span></div>
+      <div class="chat-heading"><div><span class="eyebrow">ТВОЙ КОМПАНЬОН</span><h1>Поговорим?</h1></div><span class="online-dot" id="connectionStatus">● Проверяю связь</span></div>
       <div class="messages" id="messages">
         <div class="bubble assistant">Привет. Я Клэв. Пока знакомимся — расскажи, что у тебя сегодня?</div>
       </div>
@@ -52,12 +52,12 @@
         <input id="messageInput" autocomplete="off" placeholder="Напиши Клэву..." aria-label="Сообщение Клэву">
         <button type="submit" aria-label="Отправить">↑</button>
       </form>
-      <p class="prototype-note" id="prototypeNote">Демонстрационный режим: подключение настоящего ИИ будет следующим этапом.</p>
+      <p class="prototype-note" id="prototypeNote">Клэв подключается к своему AI-мозгу…</p>
     </section>
 
     <footer> KLEV AI <span>•</span> цифровой питомец </footer>
   </main>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=gemini1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
