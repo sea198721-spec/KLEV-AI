@@ -1,6 +1,9 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const dns = require('node:dns');
+// Prefer IPv4 for outbound Google API connections on Railway.
+dns.setDefaultResultOrder('ipv4first');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
@@ -28,9 +31,41 @@ function cleanHistory(history) {
 }
 function extractJson(text) {
   const trimmed = String(text || '').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
-  try { return JSON.parse(trimmed); } catch (_) {
-    const match = trimmed.match(/\{[\s\S]*\}/);
-    if (match) { try { return JSON.parse(match[0]); } catch (_) {} }
+  const candidates = [trimmed];
+  // Find balanced JSON objects instead of a greedy brace-to-brace match.
+  for (let start = 0; start < trimmed.length; start++) {
+    if (trimmed[start] !== '{') continue;
+    let depth = 0, quoted = false, escaped = false;
+    for (let i = start; i < trimmed.length; i++) {
+      const ch = trimmed[i];
+      if (quoted) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') quoted = false;
+        continue;
+      }
+      if (ch === '"') quoted = true;
+      else if (ch === '{') depth++;
+      else if (ch === '}' && --depth === 0) {
+        candidates.push(trimmed.slice(start, i + 1));
+        break;
+      }
+    }
+  }
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    } catch (_) {}
+  }
+  // If the model returned truncated/invalid JSON, salvage the user-facing reply only.
+  const replyMatch = trimmed.match(/"reply"\s*:\s*"((?:\\.|[^"\\])*)"/s);
+  if (replyMatch) {
+    try {
+      return {reply:JSON.parse('"' + replyMatch[1] + '"'),emotion:'calm',intensity:0.4,visual:'open',petMessage:'Я внимательно слушаю.'};
+    } catch (_) {
+      return {reply:replyMatch[1].replace(/\\n/g,'\n').replace(/\\"/g,'"').replace(/\\\\/g,'\\'),emotion:'calm',intensity:0.4,visual:'open',petMessage:'Я внимательно слушаю.'};
+    }
   }
   return {reply:trimmed,emotion:'calm',intensity:0.4,visual:'open',petMessage:'Я внимательно слушаю.'};
 }
@@ -62,10 +97,18 @@ async function chat(req, res) {
       // Leave room for Railway's edge response deadline.
       signal:AbortSignal.timeout(27000)
     });
-  } catch (_) { return send(res,502,{error:'Не удалось связаться с Gemini. Проверь интернет и попробуй ещё раз.'}); }
+  } catch (err) {
+    console.error('Gemini connection failure', {
+      name: err?.name || 'Error',
+      code: err?.cause?.code || err?.code || null,
+      cause: err?.cause?.message || err?.message || 'unknown'
+    });
+    return send(res,502,{error:'Не удалось связаться с Gemini. Проверь интернет и попробуй ещё раз.'});
+  }
   const payload = await upstream.json().catch(()=>({}));
   if (!upstream.ok) {
     const message = payload?.error?.message || `Gemini вернул ошибку ${upstream.status}.`;
+    console.error('Gemini API response error', {status:upstream.status, statusText:upstream.statusText, message:String(message).slice(0,400)});
     const status = upstream.status === 429 ? 429 : upstream.status === 401 || upstream.status === 403 ? 502 : 502;
     return send(res,status,{error:message.slice(0,400)});
   }
