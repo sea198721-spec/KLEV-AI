@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="KLEV AI — цифровой питомец и AI-компаньон">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./klev.png" type="image/svg+xml">
+  <link rel="icon" href="./klev.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <title>KLEV AI</title>
 </head>
@@ -26,7 +26,7 @@
       </div>
 
       <button class="pet-tap" id="petTap" aria-label="Открыть разговор с Клэвом">
-        <img class="pet-image" src="./klev.png" alt="Клэв — чёрный пушистый шарик с большими глазами">
+        <img id="petImage" class="pet-image" src="./klev-open.png" alt="Клэв — чёрный пушистый шарик с большими глазами">
       </button>
 
       <div class="pet-message" id="petMessage">Я здесь.</div>
@@ -52,7 +52,7 @@
         <input id="messageInput" autocomplete="off" placeholder="Напиши Клэву..." aria-label="Сообщение Клэву">
         <button type="submit" aria-label="Отправить">↑</button>
       </form>
-      <p class="prototype-note" id="prototypeNote">Питомец уже реагирует на действия. Настоящий ИИ подключим отдельным безопасным серверным этапом.</p>
+      <p class="prototype-note" id="prototypeNote">Демонстрационный режим: подключение настоящего ИИ будет следующим этапом.</p>
     </section>
 
     <footer> KLEV AI <span>•</span> цифровой питомец </footer>

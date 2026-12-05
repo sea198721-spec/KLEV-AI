@@ -5,6 +5,38 @@ const state = {
   sleeping: false, lastUpdate: Date.now()
 };
 
+let idleTimer = null;
+let blinkTimer = null;
+let poseTimer = null;
+
+function setPose(pose, duration = 0) {
+  const image = $("petImage");
+  if (!image) return;
+  const files = {open:"klev-open.png",blink:"klev-sleep.png",sleep:"klev-sleep.png",bored:"klev-bored.png",jump:"klev-jump.png"};
+  image.src = "./" + (files[pose] || files.open);
+  const tap = $("petTap");
+  tap.classList.remove("pose-open","pose-blink","pose-sleep","pose-bored","pose-jump");
+  tap.classList.add("pose-" + pose);
+  if (poseTimer) clearTimeout(poseTimer);
+  if (duration > 0 && pose !== "sleep") poseTimer = setTimeout(() => { if (!state.sleeping) setPose("open"); }, duration);
+}
+function scheduleIdle() {
+  if (idleTimer) clearTimeout(idleTimer);
+  if (state.sleeping) return;
+  idleTimer = setTimeout(() => {
+    if (state.sleeping) return;
+    $("petMessage").textContent = "Уф… Что-то заскучал. Может, поиграем?";
+    setPose("bored", 2600);
+    idleTimer = setTimeout(scheduleIdle, 18000);
+  }, 22000);
+}
+function scheduleBlink() {
+  if (blinkTimer) clearTimeout(blinkTimer);
+  blinkTimer = setTimeout(() => {
+    if (!document.hidden && !state.sleeping && !$("petTap").classList.contains("pose-bored") && !$("petTap").classList.contains("pose-jump")) setPose("blink", 190);
+    scheduleBlink();
+  }, 3200 + Math.random() * 3600);
+}
 function clamp(value) { return Math.max(0, Math.min(100, Math.round(value))); }
 
 function load() {
@@ -34,6 +66,8 @@ function render() {
   $("moodBar").style.width = state.mood + "%";
   $("level").textContent = state.level;
 
+  if (state.sleeping) setPose("sleep");
+  else if (!$("petTap").classList.contains("pose-jump") && !$("petTap").classList.contains("pose-bored")) setPose("open");
   const card = document.querySelector(".pet-card");
   card.classList.toggle("is-sleeping", state.sleeping);
   $("status").textContent = state.sleeping ? "Zzz" : state.food < 25 ? "HUNGRY" : state.energy < 25 ? "TIRED" : "HEY";
@@ -71,11 +105,11 @@ function act(kind) {
   if (kind === "sleep") {
     state.sleeping = !state.sleeping;
     if (state.sleeping) {
-      say("Спокойной ночи. Я немного посплю.");
+      say("Спокойной ночи. Я немного посплю.");\n      setPose("sleep");
     } else {
       state.energy = clamp(state.energy + 28);
       state.mood = clamp(state.mood + 4);
-      say("Я проснулся! Рад тебя видеть.", "reaction-wake");
+      say("Я проснулся! Рад тебя видеть.", "reaction-wake");\n      setPose("open");
     }
   }
 
@@ -86,7 +120,7 @@ function act(kind) {
     } else {
       state.mood = clamp(state.mood + 14);
       state.energy = clamp(state.energy - 9);
-      say("Ура! Это весело!", "reaction-play");
+      say("Ура! Это весело!", "reaction-play");\n      setPose("jump", 1100);
     }
   }
 
@@ -102,11 +136,11 @@ $("petTap").addEventListener("click", () => {
   if (state.sleeping) {
     state.sleeping = false;
     state.energy = clamp(state.energy + 8);
-    say("О, ты меня разбудила. Я здесь.", "reaction-wake");
+    say("О, ты меня разбудила. Я здесь.", "reaction-wake");\n    setPose("open");
     save(); render();
     return;
   }
-  say("Привет. Я рад, что ты заглянула.", "reaction-happy");
+  say("Привет. Я рад, что ты заглянула.", "reaction-happy");\n  setPose("jump", 850);
   $("chat").scrollIntoView({ behavior: "smooth", block: "start" });
   $("messageInput").focus({ preventScroll: true });
 });
@@ -133,15 +167,6 @@ $("chatForm").addEventListener("submit", (event) => {
 
 load();
 render();
-
-// A gentle blink-like idle motion. The mascot image is one rendered image,
-// so the whole image briefly squashes; individual eyelids need separate art frames.
-window.setInterval(() => {
-  if (document.hidden || state.sleeping) return;
-  const pet = $("petTap");
-  pet.classList.add("blink");
-  window.setTimeout(() => pet.classList.remove("blink"), 150);
-}, 5200 + Math.random() * 1800);
 
 // Update needs slowly while the app is open.
 window.setInterval(() => {

@@ -113,3 +113,15 @@ footer span{padding:0 5px}
 .pet-tap.reaction-play .pet-image,.pet-tap.reaction-wake .pet-image{animation:pet-play .8s ease-in-out}
 .pet-card.is-sleeping .pet-image{animation:pet-sleep 3.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pet-image,.pet-tap.blink .pet-image,.pet-tap.reaction-happy .pet-image,.pet-tap.reaction-feed .pet-image,.pet-tap.reaction-play .pet-image,.pet-tap.reaction-wake .pet-image,.pet-card.is-sleeping .pet-image{animation:none!important}}
+
+/* KLEV expression states */
+.pet-image{animation:klev-breathe 4.6s ease-in-out infinite!important;transform-origin:50% 70%}
+@keyframes klev-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.012,1.018)}}
+.pet-tap.pose-sleep .pet-image{animation:klev-sleep-breathe 4.2s ease-in-out infinite!important;filter:brightness(.9) drop-shadow(0 13px 13px rgba(20,25,35,.12))}
+@keyframes klev-sleep-breathe{0%,100%{transform:translateY(2px) scale(1)}50%{transform:translateY(5px) scale(1.018,.985)}}
+.pet-tap.pose-bored .pet-image{animation:klev-sigh 2.6s ease-in-out!important}
+@keyframes klev-sigh{0%{transform:translateY(0) scale(1)}30%{transform:translateY(5px) scale(1.015,.985)}65%{transform:translateY(4px) scale(1.012,.99)}100%{transform:translateY(0) scale(1)}}
+.pet-tap.pose-jump .pet-image{animation:klev-jump 1.1s cubic-bezier(.3,.7,.25,1.2)!important}
+@keyframes klev-jump{0%,100%{transform:translateY(0) scale(1)}22%{transform:translateY(-30px) scale(1.04,1.02)}48%{transform:translateY(0) scale(.96,1.05)}72%{transform:translateY(-13px) scale(1.02)}}
+.pet-tap.pose-blink .pet-image{animation:klev-blink-frame .19s ease-in-out!important}
+@keyframes klev-blink-frame{0%,100%{transform:scale(1)}50%{transform:scale(1.01,.99)}}
