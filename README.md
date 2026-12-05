@@ -3,7 +3,7 @@
 Mobile-first prototype for the KLEV AI virtual pet.
 
 ## Included
-- White pet card and a round black fluffy mascot (SVG approximation for the first build).
+- White pet card and a round black fluffy mascot (high-resolution PNG 3D-style mascot).
 - Food, sleep and play controls.
 - Pet status meters saved locally in the browser.
 - Chat interface placeholder.
