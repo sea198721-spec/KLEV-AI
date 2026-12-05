@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "klev-pet-state-v3";
 const state = {
-  food: 72, energy: 86, mood: 90, level: 3,
+  energy: 86, mood: 90, level: 3,
   sleeping: false, lastUpdate: Date.now()
 };
 
@@ -11,6 +11,7 @@ let idleTimer = null;
 let wanderTimer = null;
 let autonomyTimer = null;
 let wakeTimer = null;
+let sneezeTimer = null;
 let scratchCount = 0;
 let lastTouch = Date.now();
 let isWandering = false;
@@ -51,9 +52,9 @@ function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && typeof saved === "object") Object.assign(state, saved);
+    delete state.food;
   } catch (_) {}
   const elapsedHours = Math.min(24, Math.max(0, (Date.now() - (state.lastUpdate || Date.now())) / 3600000));
-  state.food = clamp(state.food - elapsedHours * 1.4);
   if (!state.sleeping) state.energy = clamp(state.energy - elapsedHours * 1.1);
   state.mood = clamp(state.mood - elapsedHours * 0.7);
   // Do not leave the pet frozen asleep after a long time away.
@@ -64,8 +65,6 @@ function load() {
   state.lastUpdate = Date.now();
 }
 function render() {
-  $("foodValue").textContent = state.food + "%";
-  $("foodBar").style.width = state.food + "%";
   $("energyValue").textContent = state.energy + "%";
   $("energyBar").style.width = state.energy + "%";
   $("moodValue").textContent = state.mood + "%";
@@ -75,11 +74,8 @@ function render() {
   card.classList.toggle("is-sleeping", state.sleeping);
   $("status").textContent = state.sleeping ? "Zzz" :
     state.energy < 22 ? "TIRED" : state.mood < 28 ? "BORED" :
-    state.food < 25 ? "HUNGRY" : "HEY";
-  $("petTap").setAttribute("aria-label", state.sleeping ? "Разбудить Клэва" : "Почухать Клэва");
-  $("sleep").querySelector("small").textContent = state.sleeping ? "Проснуться" : "Сон";
-  $("play").disabled = state.sleeping || state.energy < 12;
-  $("play").classList.toggle("is-disabled", $("play").disabled);
+    "HEY";
+  $("petTap").setAttribute("aria-label", "Почухать Клэва");
   const bars = document.querySelectorAll(".energy-bars i");
   const filled = Math.ceil(state.energy / 25);
   bars.forEach((bar, i) => bar.classList.toggle("filled", i < filled));
@@ -88,7 +84,7 @@ function say(message) {
   $("petMessage").textContent = message;
 }
 function updateLevel() {
-  state.level = Math.max(1, Math.floor((state.food + state.energy + state.mood) / 100) + 1);
+  state.level = Math.max(1, Math.floor((state.energy + state.mood) / 70) + 1);
 }
 function wakeUp(manual = false) {
   if (!state.sleeping) return;
@@ -111,7 +107,7 @@ function goToSleep(automatic = false) {
   if (wakeTimer) clearTimeout(wakeTimer);
   // Automatic naps are short; manual sleep lasts until the user wakes him.
   if (automatic) {
-    wakeTimer = setTimeout(() => wakeUp(false), randomBetween(28000, 48000));
+    wakeTimer = setTimeout(() => wakeUp(false), randomBetween(65000, 125000));
   }
 }
 function jumpWithJoy(message = "Ура! Вот это почёсывания!") {
@@ -204,7 +200,6 @@ function autonomousBehavior() {
   }
   // Needs drift slowly while the page is open.
   if (!state.sleeping) {
-    state.food = clamp(state.food - 1);
     state.energy = clamp(state.energy - 1);
     state.mood = clamp(state.mood - (Date.now() - lastTouch > 45000 ? 2 : 1));
   } else {
@@ -212,29 +207,20 @@ function autonomousBehavior() {
   }
   updateLevel(); render(); save();
 }
-function act(kind) {
-  if (kind === "feed") {
-    if (state.food >= 95) say("Я уже сыт. Спасибо!");
-    else {
-      state.food = clamp(state.food + 24);
-      state.mood = clamp(state.mood + 6);
-      setPose("jump", 900);
-      say("М-м-м! Спасибо за угощение.");
+function scheduleSneeze() {
+  if (sneezeTimer) clearTimeout(sneezeTimer);
+  sneezeTimer = setTimeout(() => {
+    if (!document.hidden && !state.sleeping && Math.random() < 0.82) {
+      const tap = $("petTap");
+      tap.classList.remove("klev-sneeze");
+      void tap.offsetWidth;
+      tap.classList.add("klev-sneeze");
+      say("Апчхи!");
+      setTimeout(() => tap.classList.remove("klev-sneeze"), 950);
     }
-  } else if (kind === "sleep") {
-    if (state.sleeping) wakeUp(true);
-    else goToSleep(false);
-  } else if (kind === "play") {
-    if (state.sleeping || state.energy < 12) return;
-    state.mood = clamp(state.mood + 14);
-    state.energy = clamp(state.energy - 9);
-    jumpWithJoy("Ура! Давай ещё!");
-  }
-  updateLevel(); render(); save();
+    scheduleSneeze();
+  }, randomBetween(45000, 115000));
 }
-$("feed").addEventListener("click", () => act("feed"));
-$("sleep").addEventListener("click", () => act("sleep"));
-$("play").addEventListener("click", () => act("play"));
 $("petTap").addEventListener("click", scratchPet);
 
 function addMessage(text, who) {
@@ -337,6 +323,7 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     scheduleBlink();
     if (!state.sleeping) scheduleWander();
+    scheduleSneeze();
   }
 });
 
@@ -346,6 +333,7 @@ setPose(state.sleeping ? "sleep" : "open");
 scheduleBlink();
 scheduleIdle();
 scheduleWander();
+scheduleSneeze();
 autonomyTimer = setInterval(autonomousBehavior, 60000);
 setTimeout(() => {
   // first spontaneous movement and needs check are delayed to avoid an immediate surprise

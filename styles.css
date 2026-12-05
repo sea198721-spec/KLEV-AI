@@ -181,3 +181,18 @@ footer span{padding:0 5px}
 .bubble.typing{opacity:.68;font-style:italic}
 #chatForm button:disabled{opacity:.45}
 #messageInput:disabled{opacity:.65}
+
+
+/* Spontaneous sneeze: a tiny shake, then settle back to breathing. */
+.pet-tap.klev-sneeze .pet-image{animation:klev-sneeze .82s ease-in-out!important}
+@keyframes klev-sneeze{
+  0%,100%{transform:translateX(0) rotate(0) scale(1)}
+  18%{transform:translateX(-5px) rotate(-3deg) scale(.99)}
+  34%{transform:translateX(6px) rotate(3deg) scale(1.015)}
+  50%{transform:translateX(-4px) rotate(-2deg) scale(.99)}
+  68%{transform:translateX(2px) rotate(1deg) scale(1.005)}
+}
+
+
+/* Two remaining status meters after removing food as a need. */
+.meters{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px;margin-left:auto;margin-right:auto}

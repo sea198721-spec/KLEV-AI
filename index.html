@@ -7,7 +7,7 @@
   <meta name="description" content="KLEV AI — цифровой питомец и AI-компаньон">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./klev.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=gemini1">
+  <link rel="stylesheet" href="./styles.css?v=gemini2">
   <title>KLEV AI</title>
 </head>
 <body>
@@ -30,15 +30,9 @@
       </button>
 
       <div class="pet-message" id="petMessage">Я здесь.</div>
-      <nav class="pet-actions" aria-label="Действия с Клэвом">
-        <button class="action" id="feed" aria-label="Покормить" title="Покормить"><span class="action-icon">♥</span><small>Еда</small></button>
-        <button class="action" id="sleep" aria-label="Сон" title="Сон"><span class="action-icon">☾</span><small>Сон</small></button>
-        <button class="action" id="play" aria-label="Играть" title="Играть"><span class="action-icon">✳</span><small>Игра</small></button>
-      </nav>
     </section>
 
     <section class="meters" aria-label="Состояние Клэва">
-      <div class="meter"><div class="meter-head"><span>Сытость</span><b id="foodValue">72%</b></div><div class="track"><i id="foodBar" style="width:72%"></i></div></div>
       <div class="meter"><div class="meter-head"><span>Энергия</span><b id="energyValue">86%</b></div><div class="track"><i id="energyBar" style="width:86%"></i></div></div>
       <div class="meter"><div class="meter-head"><span>Настроение</span><b id="moodValue">90%</b></div><div class="track"><i id="moodBar" style="width:90%"></i></div></div>
     </section>
@@ -57,7 +51,7 @@
 
     <footer> KLEV AI <span>•</span> цифровой питомец </footer>
   </main>
-  <script src="./app.js?v=gemini1"></script>
+  <script src="./app.js?v=gemini2"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
