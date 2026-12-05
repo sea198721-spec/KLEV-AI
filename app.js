@@ -67,7 +67,6 @@ function render() {
   $("level").textContent = state.level;
 
   if (state.sleeping) setPose("sleep");
-  else if (!$("petTap").classList.contains("pose-jump") && !$("petTap").classList.contains("pose-bored")) setPose("open");
   const card = document.querySelector(".pet-card");
   card.classList.toggle("is-sleeping", state.sleeping);
   $("status").textContent = state.sleeping ? "Zzz" : state.food < 25 ? "HUNGRY" : state.energy < 25 ? "TIRED" : "HEY";
@@ -105,11 +104,11 @@ function act(kind) {
   if (kind === "sleep") {
     state.sleeping = !state.sleeping;
     if (state.sleeping) {
-      say("Спокойной ночи. Я немного посплю.");\n      setPose("sleep");
+      say("Спокойной ночи. Я немного посплю.");
     } else {
       state.energy = clamp(state.energy + 28);
       state.mood = clamp(state.mood + 4);
-      say("Я проснулся! Рад тебя видеть.", "reaction-wake");\n      setPose("open");
+      say("Я проснулся! Рад тебя видеть.", "reaction-wake");
     }
   }
 
@@ -120,13 +119,18 @@ function act(kind) {
     } else {
       state.mood = clamp(state.mood + 14);
       state.energy = clamp(state.energy - 9);
-      say("Ура! Это весело!", "reaction-play");\n      setPose("jump", 1100);
+      say("Ура! Это весело!", "reaction-play");
     }
   }
 
   state.level = Math.max(1, Math.floor((state.food + state.energy + state.mood) / 100) + 1);
   save();
   render();
+  if (state.sleeping) setPose("sleep");
+  else if (kind === "play") setPose("jump", 1100);
+  else if (kind === "sleep") setPose("open", 900);
+  else if (kind === "feed") setPose("open");
+  scheduleIdle();
 }
 
 $("feed").addEventListener("click", () => act("feed"));
@@ -136,11 +140,13 @@ $("petTap").addEventListener("click", () => {
   if (state.sleeping) {
     state.sleeping = false;
     state.energy = clamp(state.energy + 8);
-    say("О, ты меня разбудила. Я здесь.", "reaction-wake");\n    setPose("open");
-    save(); render();
+    say("О, ты меня разбудила. Я здесь.", "reaction-wake");
+    setPose("open");
+    save(); render(); setPose("open"); scheduleIdle();
     return;
   }
-  say("Привет. Я рад, что ты заглянула.", "reaction-happy");\n  setPose("jump", 850);
+  say("Привет. Я рад, что ты заглянула.", "reaction-happy");
+  setPose("jump", 850);
   $("chat").scrollIntoView({ behavior: "smooth", block: "start" });
   $("messageInput").focus({ preventScroll: true });
 });
@@ -167,6 +173,9 @@ $("chatForm").addEventListener("submit", (event) => {
 
 load();
 render();
+if (state.sleeping) setPose("sleep"); else setPose("open");
+scheduleIdle();
+scheduleBlink();
 
 // Update needs slowly while the app is open.
 window.setInterval(() => {
