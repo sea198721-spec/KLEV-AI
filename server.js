@@ -58,8 +58,9 @@ async function chat(req, res) {
     upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
       method:'POST',
       headers:{'Content-Type':'application/json','x-goog-api-key':API_KEY},
-      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:history,generationConfig:{temperature:0.85,topP:0.92,maxOutputTokens:650,responseMimeType:'application/json'}}),
-      signal:AbortSignal.timeout(30000)
+      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:history,generationConfig:{temperature:0.85,topP:0.92,maxOutputTokens:650}}),
+      // Leave room for Railway's edge response deadline.
+      signal:AbortSignal.timeout(27000)
     });
   } catch (_) { return send(res,502,{error:'Не удалось связаться с Gemini. Проверь интернет и попробуй ещё раз.'}); }
   const payload = await upstream.json().catch(()=>({}));
