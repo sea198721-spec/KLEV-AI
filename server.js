@@ -1,6 +1,9 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const dns = require('node:dns');
+// Prefer IPv4 for outbound Google API requests.
+dns.setDefaultResultOrder('ipv4first');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
@@ -62,10 +65,22 @@ async function chat(req, res) {
       // Leave room for Railway's edge response deadline.
       signal:AbortSignal.timeout(27000)
     });
-  } catch (_) { return send(res,502,{error:'Не удалось связаться с Gemini. Проверь интернет и попробуй ещё раз.'}); }
+  } catch (err) {
+    console.error('Gemini connection failure', {
+      name: err?.name || 'Error',
+      code: err?.cause?.code || err?.code || null,
+      cause: err?.cause?.message || err?.message || 'unknown'
+    });
+    return send(res,502,{error:'Не удалось связаться с Gemini. Проверь интернет и попробуй ещё раз.'});
+  }
   const payload = await upstream.json().catch(()=>({}));
   if (!upstream.ok) {
     const message = payload?.error?.message || `Gemini вернул ошибку ${upstream.status}.`;
+    console.error('Gemini API response error', {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      message: String(message).slice(0,400)
+    });
     const status = upstream.status === 429 ? 429 : upstream.status === 401 || upstream.status === 403 ? 502 : 502;
     return send(res,status,{error:message.slice(0,400)});
   }

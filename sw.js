@@ -1,4 +1,4 @@
-const CACHE = "klev-ai-widget-v2";
+const CACHE = "klev-ai-gemini-diagnostic-v3";
 const FILES = ["./", "./index.html", "./widget.html?homescreen=1", "./widget.html", "./widget.css", "./widget.js", "./styles.css", "./app.js", "./manifest.webmanifest", "./klev.svg", "./klev-open.png", "./klev-sleep.png", "./klev-bored.png", "./klev-jump.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
